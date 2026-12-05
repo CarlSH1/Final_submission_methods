@@ -1,0 +1,581 @@
+---
+#title: "Portfolio exam - Part 3 | Methods 1 F26, CogSci @AU"
+#author: "Study Group 10: Mia Tipsmark, Carl Rasmussen, Victoria Ilnitskaya, and Maria Muchova"
+#date: "2026-10-28"
+#output: 
+    html_document:
+      toc: true
+---
+
+# Introduction
+
+#### Mia
+
+This report analyses data from a self-paced reading experiment that we built and ran as part of the Methods 1 portfolio exam. Text was shown on the screen one word at a time, and participants pressed a button to move on to the next word. The program recorded the reading time in milliseconds for each word, which is our dependent variable.
+
+We used an English text of 178 words, in two versions. The control condition contained the original text. In the experimental condition ("surprise"), three words were replaced by surprising words that do not fit the meaning of the story: one near the beginning (*bus* became *gearshift*), one near the middle (*greeted* became *bazooka*), and one near the end (*continue* became *chair*). These are the three target words, at word positions 15, 82 and 161 in the data. The rest of the text was identical across conditions. Each participant read only one version, so the independent variable is text condition (control or experimental).
+
+Six cognitive science students took part in our experiment, three in each condition, recruited by the group members and allocated alternately to conditions with equal numbers in each. We build the experiment i PsychoPy (see the attached python file in the GitHub Repository)
+
+The data frame contains one row per participant and word, with these columns: `participant`, `language`, `age`, `informed_consent`, `condition`, `word_index`, `word`, `is_surprising` and `rt_ms` (reading time in milliseconds).
+
+Below, we compare reading times for the target words between conditions and within participants, and we examine correlations between reading times for different target words.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, include = TRUE, message = FALSE, warning = FALSE)
+
+install.packages("pacman")      #Installing pacman
+pacman::p_load(tidyverse,       #Loading and installing relevant packages
+               dplyr,
+               pastecs,
+               car)   
+```
+
+```{r load data}
+#Loading in our data-frame
+data <- read.csv("/work/cogsci_methods01_e26/combine.csv")
+
+print(colnames(data))
+head(data, 10)       #Show the first 10 rows of the dataset
+
+```
+```{r looking at raw data, include=FALSE}
+#Finding the specific line for the surprise words in the dataset
+data %>% distinct(word_index, word, condition) %>%  arrange(word_index)
+
+#First target word
+target1 <- data %>%
+  filter(word_index == 15)
+
+#Second target word
+target2 <- data %>%
+  filter(word_index == 82)
+
+#Third target word
+target3 <- data %>%
+  filter(word_index == 161)
+```
+
+
+### Hypothesis testing
+
+All tests use a significance level of $\alpha = .05$ and are two-sided. Thus, we reject the null hypothesis when $p < .05$
+
+#### Condition 1: Reading time for the first target word: experimental versus control condition.
+
+#CR
+Null-hypothesis H_0: Mean reading time for the first target word is equal in the control and experimental conditions
+Alternative hypothesis H_1: Mean reading time for the first target word differs between the conditions
+
+Because this is an independent-samples comparison, normality should be assessed separately for each condition.
+
+```{r Normality check} 
+# CR: Q-Q plot to visually check normality
+target1_qqplot <- ggplot(target1, aes(sample = rt_ms)) +
+  stat_qq() +
+  stat_qq_line(color = "red") +
+  facet_wrap(~condition) +
+  labs(
+    x = "Theoretical Quantiles",
+    y = "Sample Quantiles",
+    title = "Q-Q Plot of Reading Times for Target 1 against normal distribution",
+    caption = "Data source: Self-paced reading experiment") +
+  theme_bw()
+
+print(target1_qqplot)
+
+# CR: The Q-Q plots were difficult to interpret because they displayed only three points per condition. To quantitatively assess whether the data follows a normal distribution, a Shapiro-Wilk test was conducted:
+
+control_rt1 <- target1$rt_ms[target1$condition == "control"]
+surprise_rt1 <- target1$rt_ms[target1$condition == "surprise"]
+
+round( pastecs::stat.desc(cbind(control_rt1, surprise_rt1), basic = FALSE, norm = TRUE), 6)[c("skew.2SE","kurt.2SE","normtest.p"),]
+```
+
+CR: Shapiro–Wilk tests were conducted separately for the control and surprise conditions. Both the control condition (p = .978) and the surprise condition (p = .913) had p-values > .05. Thus, there was no significant evidence of a deviation from normality. However, with only three observations per condition, these tests provide limited evidence about normality
+
+CR: The Q-Q plots provided limited visual evidence, so the results should be interpreted with some caution. Furthermore, the small number of observations limits how confidently normality can be assessed.
+
+```{r Levene's test}
+# CR: Levene test checks whether reading-time variance differs between the control and surprise groups. Equal variance is an assumption by the standard Student's t-test.
+
+leveneTest(rt_ms ~ condition, data = target1)
+```
+
+CR: Levene's test was not significant with f = 1.72 on 1 and 4 degrees of freedom and p = .26. Therefore, we found no evidence that the variance differed significantly between the conditions. It is worth mentioning, that we only had three participants per group.
+
+```{r Error-bar plot}
+ggplot(target1, aes(x = condition, y = rt_ms)) +
+  geom_bar(stat = "summary", fun = "mean") +
+  geom_errorbar(
+    stat = "summary",
+    fun.data = "mean_se",
+    width = 0.15
+  ) +
+  labs(
+    x = "Condition",
+    y = "Mean reading time (ms)",
+    title = "Mean reading time for Target 1 by condition"
+  ) +
+  theme_bw()
+```
+CR: The error-bar plot shows a higher mean reading time for Target 1 in the surprise condition (718.85 ms) than in the control condition (444.24 ms). The error bars show ±1 standard error. The surprise condition’s larger standard error indicates that its reading times were more spread out in this sample, making its estimated mean less precise.
+
+
+```{r Comparison 1: Welch t-test}
+
+# CR: We use a Welch independent-samples t-test to test our hypothesis because the control and surprise conditions include different participants. The test compares the mean reading times between the two groups and does not assume that their variances are equal.
+
+t.test(rt_ms ~ condition, data = target1)
+
+```
+
+CR: A Welch two-sample t-test compared mean reading times for Target 1 between the control and surprise conditions. The mean was 444.24 ms in the control condition and 718.85 ms in the surprise condition—a sample difference of 274.61 ms. This difference was not statistically significant (p = .483), so we do not reject the null hypothesis. The results do not provide sufficient evidence that mean reading time for Target 1 differs between the conditions.
+
+#### Condition 2: Reading time for the second target word: experimental versus control condition 
+
+###### Victoria
+```{r}
+#Null hypothesis: The mean reading time for the second target word is equal in the control and experimental conditions.
+#Alternative hypothesis: The mean reading time for the second target word differs between the control and experimental conditions.
+
+target2_density <- ggplot(target2, aes(x = rt_ms)) +
+  geom_histogram(aes(y = ..density..),colour = "green", fill = "white", bins=10) +
+  stat_function( fun = dnorm,
+                 args = list(
+     mean = mean(target2$rt_ms[target2$condition == "control"], na.rm = TRUE),
+    sd = sd(target2$rt_ms[target2$condition == "control"], na.rm = TRUE)),
+    colour = "red", size = 1) +
+  facet_wrap(~condition) +
+  labs(
+    x = "Reading time (ms)",
+    y = "Density",
+    title = "Distribution of Reading Times - Target Word 2",
+    caption = "Data source: Self-paced reading experiment") +
+  theme_bw()
+
+print(target2_density)
+```
+
+
+```{r }
+#Q-Q plot to visually check normality
+target2_qqplot <- ggplot(target2, aes(sample = rt_ms)) +
+  stat_qq(size=2) +
+  stat_qq_line(color = "green") +
+  facet_wrap(~condition) +
+  labs(x = "Expected normal quantiles",
+    y = "Reading times",
+    title = "Normality assessment: target word 2",
+    subtitle = "Q-Q plots by experimental condition",
+    caption = "Self-paced reading experiment") +
+  theme_bw()
+
+print(target2_qqplot)
+#The Q-Q plots were difficult to interpret because they displayed only three points per condition.
+```
+
+```{r}
+#Shapiro-Wilk test was conducted to assess whether the data follows a normal distribution:
+control_rt2 <- target2$rt_ms[target2$condition == "control"]
+surprise_rt2 <- target2$rt_ms[target2$condition == "surprise"]
+
+round( pastecs::stat.desc(cbind(control_rt2, surprise_rt2), basic = FALSE, norm = TRUE), 6)[c("skew.2SE","kurt.2SE","normtest.p"),]
+```
+
+
+```{r Comparison 2: Welch t-test}
+
+# We use a Welch independent-samples t-test to test our hypothesis because the control and surprise conditions include different participants. The test compares the mean reading times between the two groups and does not assume that their variances are equal.
+
+t.test(rt_ms ~ condition, data = target2)
+
+```
+The surprise condition showed a higher mean reaction time (M = 1096.62 ms) compared to the control condition (M = 426.02 ms), indicating slower responses. However, this difference was not statistically significant, t(2.11) = −1.24, p = .336, 95% CI [-2889.94, 1548.74]. Therefore, there is insufficient evidence to conclude that the surprise condition affected reaction times.
+
+```{r}
+#Levene test for equality of variances between the two independent groups
+#The surprise group looked more spread out in the plot
+#Equal variances is an assumption of the standard t-test
+
+leveneTest(rt_ms ~ condition, data = target2)
+```
+
+Levene's test was not statistically significant, F(1, 4) = 1.17, p = .341. This suggests that there is no sufficient evidence to conclude that the variances differ significantly between the control and surprise conditions. Therefore, the assumption of homogeneity of variance is not violated.
+
+
+#### Condition 3: Reading time for the third target word: experimental versus control condition. (independent group) 
+
+###### Maria
+Null hypothesis H_0: Mean reading time for the third target word is equal in the control and experimental conditions.
+Alternative hypothesis H_1: Mean reading time for the third target word differs between the two conditions.
+
+```{r Condition 3: Normality check} 
+
+#Target 3 is the last surprising word
+#Both control and surprise are different participants so we need to check them individually
+#Q-Q plot to visually check normality
+target3_qqplot <- ggplot(target3, aes(sample = rt_ms)) +
+  stat_qq() +
+  stat_qq_line(color = 'red')+
+  facet_wrap(~condition) +
+  labs(
+    x = 'Theoretical Quantiles', 
+    y = 'Sample Quantiles',
+    title = 'Q-Q Plot of Reading Times for Target 3 against normal distribution', 
+    caption = 'Data source: Self-paced reading experiment') +
+  theme_bw()
+
+print(target3_qqplot)
+
+#Shapiro-Wilk test for each condition as the statistical check for normality
+#With three points per group the plot only gives a rough impression
+control_rt3 <- target3$rt_ms[target3$condition == 'control']
+surprise_rt3 <- target3$rt_ms[target3$condition == 'surprise']
+
+round(pastecs::stat.desc(cbind(control_rt3, surprise_rt3), basic = FALSE, norm= TRUE), 6)[c('skew.2SE', 'kurt.2SE', 'normtest.p'),]
+
+```
+
+Shapiro-Wilk tests were conducted separately for each condition. Neither the control condition (p = .586) nor the surprise condition (p = .185) showed significant deviation from normality.The skewness and kurtosis values were small as well. Due to the small number of participants, the Q-Q plots show just three points each and the tests were not sufficient enough to prove normality significantly. 
+
+```{r Comparison 3: Variance check }
+
+#Levene test for equality of variances between the two independent groups
+#The surprise group looked more spread out in the plot
+#Equal variances is an assumption of the standard t-test
+
+leveneTest(rt_ms ~ condition, data = target3)
+
+```
+
+Levene's test was not significant (p = .675), so there is no evidence that the variances differ. The surprise group's spread is nonetheless visibly larger (SD ≈ 339 ms vs. ≈ 185 ms), and with n = 3 the test has little power, so we use Welch's test, which does not assume equal variances.
+
+```{r Comparison 3: Error-bar plot }
+
+#Means with standard errors
+ggplot(target3, aes(x = condition, y = rt_ms)) +
+  geom_bar(stat= 'summary', fun = 'mean') +
+  geom_errorbar(
+    stat = 'summary',
+    fun.data = 'mean_se',
+    width = 0.15
+  ) +
+  labs(
+    x= 'Condition',
+    y= 'Mean reading time for Target 3 by condition'
+  ) +
+  theme_bw()
+
+```
+
+The error-bar plot shows a higher mean reading time for Target 3 in the surprise condition (550.03 ms) than in the control condition (428.57 ms). The error bars show ±1 standard error. The surprise condition has the larger standard error (≈ 195.5 ms vs. ≈ 107.0 ms), so its mean is estimated less precisely. The error bars overlap substantially.
+
+```{r Comparison 3: Welch t-test }
+
+#A Welch t-test because the groups are independent and the variances might differ
+t.test(rt_ms~ condition, data = target3)
+
+```
+
+A Welch two-sample t-test compared mean reading times for Target 3 between the control and surprise conditions. The mean was 428.57 ms in the control condition and 550.03 ms in the surprise condition, a sample difference of 121.46 ms. This difference was not statistically significant, t(3.10) = −0.55, p = .623, so we do not reject the null hypothesis. The results do not provide sufficient evidence that mean reading time for Target 3 differs between the conditions. With only three participants per group the test is not powerful enough, so this should be interpreted as inconclusive rather than as evidence of no effect.
+
+#### Condition 4: Reading time for the first versus third target word within the experimental condition 
+
+###### Mia
+Null hypothesis $H_0$: The mean reading time for the first target word is equal to the mean reading time for the third target word in the experimental condition.
+
+Alternative hypothesis $H_1$: The mean reading times for the first and third target words differ in the experimental condition.
+
+As the same participants read both words, this is a paired-samples comparison. However, as we gave participants the opportunity to close the experiment whenever, we need to filter the data, so only participants with reading-time data for both target word 1 and 3 in the experimental condition is included.
+
+```{r Condition 4: Sorting data}
+
+#Creating a new data frame to compare two specific reading times from the same participants, rather than every word in the original data-set:
+
+#First and third target word in the experimental condition ("surprise"), one row per participant
+first_target <- data %>%
+  filter(condition == "surprise", word_index == 15) %>%
+  select(participant, first = rt_ms)
+
+third_target <- data %>%
+  filter(condition == "surprise", word_index == 161) %>%
+  select(participant, third = rt_ms)
+
+#Keeping only participants who have a reading time for both words, and adding the difference
+target1_vs_target3 <- inner_join(first_target, third_target, by = "participant") %>%
+  mutate(difference = first - third)
+
+#Number of participants included:
+nrow(target1_vs_target3)   
+
+```
+All six participants completed the experiment, so none was excluded, however the surprise condition contained n = 3 participants
+
+```{r Comparison 4: Normality check}
+
+#For a paired-samples t-test, the normality assumption applies to the differences between paired observations, rather than to each target word separately. 
+
+#Histogram to visually check normality of the differences
+target_difference_histogram <- ggplot(target1_vs_target3, aes(x = difference)) +
+  geom_histogram( aes(y = after_stat(density)), colour = "black",fill = "white") +
+  stat_function(fun = dnorm, args = list(
+      mean = mean(target1_vs_target3$difference, na.rm = TRUE),
+      sd = sd(target1_vs_target3$difference, na.rm = TRUE)),
+    colour = "red", linewidth = 1) +
+  labs(
+    x = "Difference in reading time (first - third target, ms)",
+    y = "Probability density",
+    title = "Histogram of Paired Reading-Time Differences",
+    caption = "Data source: Self-paced reading experiment") +
+  theme_bw()
+
+print(target_difference_histogram)
+
+#With only three paired differences, the histogram cannot reliably show whether the differences are normally distributed.
+
+#Q-Q plot to further visually check normality of the differences
+target_difference_qqplot <- ggplot(target1_vs_target3,aes(sample = difference)) +
+  stat_qq() +stat_qq_line(color = "red") +
+  labs(
+    x = "Theoretical Quantiles",
+    y = "Sample Quantiles",
+    title = "Q-Q Plot of Paired Reading-Time Differences against normal distribution",
+    caption = "Data source: Self-paced reading experiment") +
+  theme_bw()
+
+print(target_difference_qqplot)
+
+#The Q-Q plot is difficult to interpret because it only displays three points.
+
+#To quantitatively assess whether the data follows a normal distribution, a Shapiro-Wilk test is conducted:
+shapiro.test(target1_vs_target3$difference)
+
+```
+The Shapiro-Wilk test was not significant (p = .149), so there was no evidence that the differences deviate from normality. Therefore, the normality assumption for the paired-samples t-test is not rejected. However, with only three paired differences the test has very little power, so the normality assumption could not be meaningfully checked.
+
+No transformations, such as a log, is chosen to be applied. Reading times are often right-skewed, and a log transformation is common, but with only three observations per condition we cannot judge whether the data are skewed or whether a transformation would improve normality. We therefore analysed the raw reading times in milliseconds.
+
+```{r Comparison 4: Error-bar plot}
+
+#Picking out the first and third target word in the surprise condition;
+target1_vs_target3_long <- data %>%
+  filter(condition == "surprise", word_index %in% c(15, 161)) %>%
+  mutate(target = ifelse(word_index == 15, "first", "third")) %>%
+  select(participant, target, rt_ms)
+
+#Plot of means and standard errors
+ggplot(target1_vs_target3_long, aes(x = target, y = rt_ms)) +
+  geom_bar(stat = "summary", fun = "mean") +
+  geom_errorbar(stat = "summary", fun.data = "mean_se", width = 0.15) +
+  labs(x = "Target word", y = "Mean reading time (ms)",
+       title = "Mean reading time for first and third target word (surprise condition)") +
+  theme_bw()
+
+```
+The plot shows that the first target word has a higher mean reading time (about 720 ms) than the third target word (about 550 ms) in the surprise condition. The error bars, which show ±1 standard error, are long for both words, and the first word’s bar is longer than the third’s, therefore its mean is less precisely estimated. The two error bars overlap substantially, and thus the plot does not show a clear difference between the words.
+
+```{r Comparison 4: Paired t-test}
+
+#The paired t-test tests whether the average difference is significantly different from zero:
+t.test(target1_vs_target3$first, target1_vs_target3$third,paired = TRUE)
+
+
+```
+
+A paired-samples t-test was conducted to compare reading times for the first and third target words in the surprise condition. The first target word was read on average 168.82 ms more slowly than the third (mean difference = first − third), but this was not statistically significant, t(2) = 1.10, p = .388, 95% CI [−494.15, 831.79]. Therefore, we fail to reject the null hypothesis. However, the small sample size of three participants means that the results should be interpreted with caution.
+
+
+### Correlation analysis
+
+As above, a significance level of $\alpha = .05$ (two-sided) is used for all correlation tests.
+
+#### Correlation 1: First and second target words within the experimental condition.
+
+
+###### Victoria
+```{r}
+###State hypotheses. 
+#H_0: There is no linear correlation between reading times for the first and second target words in the surprise condition.
+#H_1: There is a linear correlation between reading times for the first and second target words in the surprise condition.
+
+#First target word in the experimental condition
+first_target <- data %>%
+  filter(condition == "surprise", word_index == 15)
+
+#Second target word in the experimental condition
+second_target <- data %>%
+  filter(condition == "surprise", word_index == 82)
+
+#Combine the reading times for each participant
+cor1_data <- data.frame(
+  participant = first_target$participant,
+  first = first_target$rt_ms,
+  second = second_target$rt_ms
+)
+
+#Checking normality for both target words
+shapiro.test(cor1_data$first)
+shapiro.test(cor1_data$second)
+
+#Scatterplot
+ggplot(cor1_data, aes(x = first, y = second)) +
+  geom_point() +
+  labs(
+    x = "First target reading time (ms)",
+    y = "Second target reading time (ms)",
+    title = "Correlation between Target 1 and Target 2 in surprise condition"
+  ) +
+  theme_bw()
+
+#Pearson's correlation test
+cor.test(cor1_data$first, cor1_data$second, method = "pearson")
+```
+Correlation 1 examined whether reading times for target 1 and target 2 in the surprise condition were linearly related. The null hypothesis was that there was no linear correlation between the reading times, and the alternative hypothesis was that there was a linear correlation.
+
+The Shapiro–Wilk tests were not statistically significant for target 1 (p = .913) or Target 2 (p = .305), so they did not detect a departure from normality. However, because there were only three paired observations, these test provide limited information. 
+
+The scatterplot suggests a positive relationship, although the middle point does not seem to follow that pattern. Additionaly, the point at the upper right may have a strong influence on the correlation.
+
+We used Pearson’s correlation test to assess the linear association between the paired reading times. The r-value indicated a positive correlation (r = .804), but was not statistically significant (p = .406). We therefore do not have enough evidence to conclude that the reading times are linearly related in the population. With only three observations, this result is highly uncertain.
+
+
+
+#### Correlation 2: Second and third target words within the experimental condition.
+
+###### Maria
+```{r}
+###State hypotheses. 
+#H_0: There is no linear correlation between reading times for the second and third target words in the surprise condition.
+#H_1: There is a linear correlation between reading times for the second and third target words in the surprise condition.
+
+#Second target word in the experimental condition
+second_target <- data %>%
+  filter(condition == "surprise", word_index == 82)
+
+#Third target word in the experimental condition
+third_target <- data %>%
+  filter(condition == "surprise", word_index == 161)
+
+#Combine the reading times for each participant
+cor2_data <- data.frame(
+  participant = second_target$participant,
+  second = second_target$rt_ms,
+  third = third_target$rt_ms
+)
+
+#Checking normality for both target words
+shapiro.test(cor2_data$second)
+shapiro.test(cor2_data$third)
+
+#Scatterplot
+ggplot(cor2_data, aes(x = second, y = third)) +
+  geom_point() +
+  labs(
+    x = "Second target reading time (ms)",
+    y = "Third target reading time (ms)",
+    title = "Correlation between Target 2 and Target 3 in surprise condition"
+  ) +
+  theme_bw()
+
+#Pearson's correlation test
+cor.test(cor2_data$second, cor2_data$third, method = "pearson")
+```
+Correlation 2 examined whether reading times on Target 2 were linearly related to reading times on Target 3 in the surprise condition. The null hypothesis was that there is no linear correlation between the two reading times. The alternative hypothesis was that there is one.
+
+We tested the normality of both variables using Shapiro–Wilk tests. Neither test was statistically significant, so neither variable departs from normality for Target 2 (p = .305) or Target 3 (p = .185). With only three participants, however, these tests have very little power and cannot confirm normality.
+
+The scatterplot suggests an overall positive relationship. However, this impression rests almost entirely on a single participant whose reading times were far longer than those of the other two. The middle point does not follow the same upward pattern, so the plot does not show a consistent pattern across participants. Because the pattern depends heavily on this single point, the plot indicates that the correlation may be strongly influenced just by one participant.
+
+We used Pearson’s correlation test to assess the linear association between the paired reading times. The sample correlation was positive (r = .967), but not statistically significant (p = .163), so we failed to reject the null hypothesis and cannot conclude that reading times on the second and third target words are linearly related. The result should therefore be interpreted as a description of this small sample rather than as evidence about a relationship in the wider population. With only three observations, this result is highly unreliable.
+
+
+#### Correlation 3: First and third target words within the experimental condition.
+
+####### Mia
+Null hypothesis $H_0$: There is no linear correlation between reading times for the first and third target words in the surprise condition.
+
+Alternative hypothesis $H_1$: There is a linear correlation between reading times for the first and third target words in the surprise condition.
+
+```{r Correlation3 Scatterplot}
+#Giving the variable a proper name
+cor3_data <- target1_vs_target3
+
+#Visualising the data by a scatterplot
+ggplot(cor3_data, aes(x = first, y = third)) +
+  geom_point() +
+  labs(
+    x = "First target reading time (ms)",
+    y = "Third target reading time (ms)",
+    title = "Correlation between Target 1 and Target 3 in surprise condition"
+  ) +
+  theme_bw()
+
+```
+The three points show a positive pattern, with slower reading of Target 1 going together with slower reading of Target 3, but the upper-right point lies far from the other two and largely drives the trend. Participants who took longer on the first target word also tended to take longer on the third. 
+
+```{r Correlation3 - Normality}
+#Assessing normality for both target words:
+shapiro.test(cor3_data$first)
+shapiro.test(cor3_data$third)
+
+```
+Neither Shapiro-Wilk test was significant (p = .913 and p = .185), but with only three observations these tests have very little power and cannot confirm normality.
+
+```{r Correlation 3 - Correlation}
+#Pearson's correlation test was chosen because both variables are continuous and neither Shapiro-Wilk test detected a deviation from normality, although with n = 3 this is weak evidence:
+cor.test(cor3_data$first, cor3_data$third, method = "pearson")
+```
+
+Correlation 3 examined whether reading times for Target 1 and Target 3 were linearly related in the surprise condition. The Shapiro-Wilk tests were not significant for Target 1 (p = .913) or Target 3 (p = .185), but with only three paired observations they provide limited information. The scatterplot shows a positive relationship, although the upper-right point may strongly influence it. 
+
+The correlation coefficient was r = .928, which is close to 1 and indicates a strong positive linear relationship: participants who read Target 1 more slowly also tended to read Target 3 more slowly. This correlation was not statistically significant at α = .05, r(1) = .93, t(1) = 2.50, p = .242. We therefore fail to reject the null hypothesis that there is no linear correlation (ρ = 0), and we do not have enough evidence to conclude that the reading times are linearly related. With only three observations, this result is highly uncertain.
+
+
+#### Correlation 4: First and third target words within the control condition.
+
+#CR:
+```{r}
+# CR: State hypotheses: 
+# CR: H_0: There is no linear correlation between reading times for the first and third target words in the control condition.
+# CR: H_1: There is a linear correlation between reading times for the first and third target words in the control condition.
+
+# CR: First target word in the control condition
+first_control <- data %>%
+  filter(condition == "control", word_index == 15)
+
+# CR: Third target word in the control condition
+third_control <- data %>%
+  filter(condition == "control", word_index == 161)
+
+# CR: Combine the reading times for each participant
+cor4_data <- data.frame(
+  participant = first_control$participant,
+  first = first_control$rt_ms,
+  third = third_control$rt_ms
+)
+
+# CR: Checking normality for both target words
+shapiro.test(cor4_data$first)
+shapiro.test(cor4_data$third)
+
+# CR: Scatterplot
+ggplot(cor4_data, aes(x = first, y = third)) +
+  geom_point() +
+  labs(
+    x = "First target reading time (ms)",
+    y = "Third target reading time (ms)",
+    title = "Correlation between Target 1 and Target 3 in control condition"
+  ) +
+  theme_bw()
+
+# CR: Pearson's correlation test
+cor.test(cor4_data$first, cor4_data$third, method = "pearson")
+```
+CR: Correlation 4 examined whether reading times for Target 1 and Target 3 were linearly related in the control condition. The null hypothesis was that there was no linear correlation between the reading times, and the alternative hypothesis was that there was a linear correlation.
+
+CR: The Shapiro–Wilk tests were not statistically significant for Target 1 (p = .978) or Target 3 (p = .586), so they did not detect a departure from normality. However, because there were only three paired observations, these tests provide limited information.
+
+CR: The scatterplot shows an overall positive relationship, where participants with longer reading times for Target 1 also had longer reading times for Target 3. The point in the upper right may have a strong influence on the correlation.
+
+CR: We used Pearson’s correlation test to assess the linear association between the paired reading times. The sample correlation was positive (r = .979), but it was not statistically significant (p = .131). We therefore do not have enough evidence to conclude that the reading times are linearly related in the population. With only three observations, this result is highly uncertain.
