@@ -330,7 +330,7 @@ print(target_difference_qqplot)
 shapiro.test(target1_vs_target3$difference)
 
 ```
-The Shapiro-Wilk test was not significant (p = .149), so there was no evidence that the differences deviate from normality. Therefore, the normality assumption for the paired-samples t-test is not rejected. However, with only three paired differences the test has very little power, so the normality assumption could not be meaningfully checked.
+The Shapiro-Wilk test was not significant, W=.814, p = .149, so there was no evidence that the differences deviate from normality. Therefore, the normality assumption for the paired-samples t-test is not rejected. However, with only three paired differences the test has very little power, so the normality assumption could not be meaningfully checked.
 
 No transformations, such as a log, is chosen to be applied. Reading times are often right-skewed, and a log transformation is common, but with only three observations per condition we cannot judge whether the data are skewed or whether a transformation would improve normality. We therefore analysed the raw reading times in milliseconds.
 
@@ -361,7 +361,7 @@ t.test(target1_vs_target3$first, target1_vs_target3$third,paired = TRUE)
 
 ```
 
-A paired-samples t-test was conducted to compare reading times for the first and third target words in the surprise condition. The first target word was read on average 168.82 ms more slowly than the third (mean difference = first − third), but this was not statistically significant, t(2) = 1.10, p = .388, 95% CI [−494.15, 831.79]. Therefore, we fail to reject the null hypothesis. However, the small sample size of three participants means that the results should be interpreted with caution.
+A paired-samples t-test was conducted to compare reading times for the first and third target words in the surprise condition. The first target word was read on average 168.82 ms more slowly than the third (mean difference = first − third), but this was not statistically significant, t(2) = 1.10, p = .388. Therefore, we fail to reject the null hypothesis. However, the small sample size of three participants means that the results should be interpreted with caution.
 
 
 ### Correlation analysis
@@ -471,9 +471,9 @@ We used Pearson’s correlation test to assess the linear association between th
 #### Correlation 3: First and third target words within the experimental condition.
 
 ####### Mia
-Null hypothesis $H_0$: There is no linear correlation between reading times for the first and third target words in the surprise condition.
+Null hypothesis $H_0$: There is no association between reading times for the first and third target words in the surprise condition.
 
-Alternative hypothesis $H_1$: There is a linear correlation between reading times for the first and third target words in the surprise condition.
+Alternative hypothesis $H_1$: There is a association between reading times for the first and third target words in the surprise condition.
 
 ```{r Correlation3 Scatterplot}
 #Giving the variable a proper name
@@ -485,12 +485,12 @@ ggplot(cor3_data, aes(x = first, y = third)) +
   labs(
     x = "First target reading time (ms)",
     y = "Third target reading time (ms)",
-    title = "Correlation between Target 1 and Target 3 in surprise condition"
-  ) +
+    title = "Correlation between Target 1 and Target 3 in surprise condition") +
   theme_bw()
 
 ```
-The three points show a positive pattern, with slower reading of Target 1 going together with slower reading of Target 3, but the upper-right point lies far from the other two and largely drives the trend. Participants who took longer on the first target word also tended to take longer on the third. 
+
+The three points show a positive pattern, with slower reading of Target 1 going together with slower reading of Target 3, but the upper-right point lies far from the other two and largely drives the trend. Participants who took longer on the first target word also tended to take longer on the third.
 
 ```{r Correlation3 - Normality}
 #Assessing normality for both target words:
@@ -498,16 +498,20 @@ shapiro.test(cor3_data$first)
 shapiro.test(cor3_data$third)
 
 ```
-Neither Shapiro-Wilk test was significant (p = .913 and p = .185), but with only three observations these tests have very little power and cannot confirm normality.
+
+Neither Shapiro–Wilk test was significant, for Target 1, W = .998, p = .913, and for Target 3, W = .829, p = .185. However, with only three observations these tests have very little power and cannot confirm normality
 
 ```{r Correlation 3 - Correlation}
-#Pearson's correlation test was chosen because both variables are continuous and neither Shapiro-Wilk test detected a deviation from normality, although with n = 3 this is weak evidence:
-cor.test(cor3_data$first, cor3_data$third, method = "pearson")
+#Because of the small sample, Kendall's tau was chosen instead of Pearson's r, as N=3 is weak evidence. Kendall's tau is a rank-based correlation and does not assume normality.
+
+cor.test(cor3_data$first, cor3_data$third, method = "kendall")
 ```
 
-Correlation 3 examined whether reading times for Target 1 and Target 3 were linearly related in the surprise condition. The Shapiro-Wilk tests were not significant for Target 1 (p = .913) or Target 3 (p = .185), but with only three paired observations they provide limited information. The scatterplot shows a positive relationship, although the upper-right point may strongly influence it. 
+Correlation 3 examined whether reading times for Target 1 and Target 3 were associated in the surprise condition.The Shapiro-Wilk tests were not significant for Target 1 (W = .998, p = .913) and for Target 3 (W = .829, p = .185), but with only three paired observations they provide limited information. The scatterplot shows a positive relationship, although the upper-right point lies far from the other two.
 
-The correlation coefficient was r = .928, which is close to 1 and indicates a strong positive linear relationship: participants who read Target 1 more slowly also tended to read Target 3 more slowly. This correlation was not statistically significant at α = .05, r(1) = .93, t(1) = 2.50, p = .242. We therefore fail to reject the null hypothesis that there is no linear correlation (ρ = 0), and we do not have enough evidence to conclude that the reading times are linearly related. With only three observations, this result is highly uncertain.
+Because of the small sample, Kendall's tau was chosen instead of Pearson's r. Kendall's tau is a rank-based correlation and does not assume normality. Kendall's tau was τ = 1.00, which indicates a perfect positive rank correlation: the three participants had the same order on both words, so those who read Target 1 more slowly also read Target 3 more slowly.
+
+This correlation was not statistically significant (T = 3, p = .333). We therefore fail to reject the null hypothesis that there is no association (τ = 0). With only three observations, this result is highly uncertain.
 
 
 #### Correlation 4: First and third target words within the control condition.
