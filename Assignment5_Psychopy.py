@@ -2,7 +2,7 @@
 # Remember to keep materials.py and sounds/ beside this file.
 # Music: "Go" by Josh Woodward
 
-# CR: 1. Imports and settings
+# CR: Imports and settings
 from psychopy import visual, event, core, gui, sound
 import random
 import os
@@ -11,13 +11,13 @@ from materials import PRACTICE_TEXT, TEXTS
 
 FULL_SCREEN = False
 MUSIC_VOLUME = 0.4
-MUSIC_START = 10  # Begins within the song rather than its introduction.
+MUSIC_START = 10
 SCRIPT_FOLDER = os.path.dirname(os.path.abspath(__file__))
 DATA_FOLDER = os.path.join(SCRIPT_FOLDER, 'data')
 SOUND_FOLDER = os.path.join(SCRIPT_FOLDER, 'sounds')
 
-# Each sequence contains (audio condition, text).
-# Across these sequences, every condition pairs with every text once.
+# CR: Each sequence contains (audio condition, text).
+#Across these sequences, every condition pairs with every text once.
 sequences = [
     [('silence', 'A'), ('instrumental', 'B'), ('lyrics', 'C')],
     [('instrumental', 'C'), ('lyrics', 'A'), ('silence', 'B')],
@@ -28,7 +28,7 @@ random.shuffle(sequence_numbers)
 sequence_number = sequence_numbers[0]
 assigned_sequence = sequences[sequence_number - 1]
 
-# 2. Consent.
+#CR: Consent.
 consent = gui.Dlg(title='Reading task', labelButtonOK='I consent',
                   labelButtonCancel='Decline')
 consent.addText(
@@ -38,8 +38,8 @@ consent.addText(
     'Try to remember their content.\n\n'
     'Reading may cause mild fatigue.\n'
     'Music may be distracting. Adjust the headphones to a comfortable volume.\n'
-    'Participation is voluntary. Press Escape at any time to stop.\n'
-    'Escape saves partial results, marked as incomplete.\n'
+    'Participation is voluntary. Press "Escape" at any time to stop.\n'
+    '"Escape" saves partial results, marked as incomplete.\n'
     'Data are saved on this laptop and can be removed upon request.\n'
     'However, identifying your anonymous results later will not be possible.\n'
     'You can ask questions before deciding whether to consent.')
@@ -47,7 +47,7 @@ consent.show()
 if not consent.OK:
     core.quit()
 
-#MM 3. Participant number, result lists, music and window
+#CR: Participant number, result lists, music and window
 os.makedirs(DATA_FOLDER, exist_ok=True)
 participant_id = 'P' + str(random.randint(10000000, 99999999))
 while os.path.exists(os.path.join(DATA_FOLDER, participant_id + '_words.csv')):
@@ -56,22 +56,22 @@ word_results = []
 text_results = []
 completed_session = 0
 
-# loops
+#MM: loops
 music = {
     'lyrics': sound.Sound(os.path.join(SOUND_FOLDER, 'go_lyrics.mp3'),
-                           startTime=MUSIC_START, loops=-1,
-                           volume=MUSIC_VOLUME, autoLog=False),
+        startTime=MUSIC_START, loops=-1,
+        volume=MUSIC_VOLUME, autoLog=False),
     'instrumental': sound.Sound(os.path.join(SOUND_FOLDER, 'go_instrumental.mp3'),
-                                 startTime=MUSIC_START, loops=-1,
-                                 volume=MUSIC_VOLUME, autoLog=False)
+        startTime=MUSIC_START, loops=-1,
+        volume=MUSIC_VOLUME, autoLog=False)
 }
 win = visual.Window(size=(1100, 760), fullscr=FULL_SCREEN,
-                    units='pix', color='black', autoLog=False)
+        units='pix', color='black', autoLog=False)
 text = visual.TextStim(win, text='', color='white', height=26,
-                       wrapWidth=950, autoLog=False)
+        wrapWidth=950, autoLog=False)
 clock = core.Clock()
 
-# 4. Small helper functions
+#MM: functions.
 
 def stop_music():
     for recording in music.values():
@@ -110,7 +110,7 @@ def show(message, height=26):
         
 #VI:
 try:
-    # 5. Headphone check and a short silent practice
+    #VI: headphone check and a short silent practice
     music['lyrics'].play()
     show('Put on the headphones.\n\n'
          'Use the computer volume keys to set a comfortable listening level.\n'
@@ -124,7 +124,7 @@ try:
         show(word, height=45)
     show('Practice finished.\n\nPress "Space" to begin the three texts.')
 
-    # 6. Read each text and measure every word.
+    # VI: Read each text and measure every word.
     for block in range(3):
         condition, text_id = assigned_sequence[block]
         show('Text ' + str(block + 1) + ' of 3.\n\n'
@@ -140,7 +140,6 @@ try:
             event.clearEvents()
             win.callOnFlip(clock.reset)
             if word_index == 0 and condition != 'silence':
-                # assigned recording starts when the first word appears.
                 win.callOnFlip(music[condition].play)
             win.flip()
             keys = event.waitKeys(keyList=['space', 'escape'], timeStamped=clock)
@@ -156,7 +155,7 @@ try:
             total_reading_time += rt_ms
 
         stop_music()
-        # Total is only saved after the whole text has been completed.
+        #VI: Total is only saved after the whole text has been completed.
         text_results.append({
             'condition': condition, 'text_id': text_id, 'block': block + 1,
             'n_words': len(words), 'total_reading_time_ms': total_reading_time})
@@ -164,10 +163,10 @@ try:
         if block < 2:
             show('Take a short break.\n\nPress Space when you are ready.')
 
-    # 7. Finish and save the completed session
+    #VI: Finish and save the completed session
     completed_session = 1
     save_data()
-    show('Thank you for participating!\n\nPress "Space" to finish and let the instructor know.')
+    show('Thank you for participating!\n\nPress "Space" to finish and let the instructors know.')
 except Exception:
     save_data()
     raise
