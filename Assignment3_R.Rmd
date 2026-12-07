@@ -157,7 +157,6 @@ target2_density <- ggplot(target2, aes(x = rt_ms)) +
 print(target2_density)
 ```
 
-
 ```{r }
 #Q-Q plot to visually check normality
 target2_qqplot <- ggplot(target2, aes(sample = rt_ms)) +
@@ -182,6 +181,46 @@ surprise_rt2 <- target2$rt_ms[target2$condition == "surprise"]
 
 round( pastecs::stat.desc(cbind(control_rt2, surprise_rt2), basic = FALSE, norm = TRUE), 6)[c("skew.2SE","kurt.2SE","normtest.p"),]
 ```
+
+Shapiro–Wilk tests were conducted separately for the control and surprise conditions. The control condition and the surprise condition (p = .305) both had p-values > .05. Thus, there was no significant evidence of a deviation from normality. However, with only three observations per condition, these tests provide limited evidence about normality, and the Q-Q plots, which show only three points per condition, give limited visual evidence as well.
+
+```{r Error-bar plot target 2}
+ggplot(target2, aes(x = condition, y = rt_ms)) +
+  geom_bar(stat = "summary", fun = "mean") +
+  geom_errorbar(
+    stat = "summary",
+    fun.data = "mean_se",
+    width = 0.15
+  ) +
+  labs(
+    x = "Condition",
+    y = "Mean reading time (ms)",
+    title = "Mean reading time for Target 2 by condition"
+  ) +
+  theme_bw()
+```
+
+The error-bar plot shows a higher mean reading time for Target 2 in the surprise condition (1096.62 ms) than in the control condition (426.02 ms). The error bars show ±1 standard error.
+
+```{r Comparison 2: Welch t-test}
+
+# We use a Welch independent-samples t-test to test our hypothesis because the control and surprise conditions include different participants. The test compares the mean reading times between the two groups and does not assume that their variances are equal.
+
+t.test(rt_ms ~ condition, data = target2)
+
+```
+The surprise condition showed a higher mean reading time (M = 1096.62 ms) compared to the control condition (M = 426.02 ms), indicating slower responses. However, this difference was not statistically significant, t(2.11) = −1.24, p = .336, 95% CI [-2889.94, 1548.74]. Therefore, there is insufficient evidence to conclude that the surprise condition affected readig times.
+
+```{r}
+#Levene test for equality of variances between the two independent groups
+#The surprise group looked more spread out in the plot
+#Equal variances is an assumption of the standard t-test
+
+leveneTest(rt_ms ~ condition, data = target2)
+```
+
+Levene's test was not statistically significant, F(1, 4) = 1.17, p = .341. This suggests that there is no sufficient evidence to conclude that the variances differ significantly between the control and surprise conditions. Therefore, the assumption of homogeneity of variance is not violated.
+
 #### Condition 3: Reading time for the third target word: experimental versus control condition. (independent group) 
 
 ###### Maria
