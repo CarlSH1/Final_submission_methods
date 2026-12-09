@@ -3,6 +3,7 @@ import random
 import os
 import pandas as pd
 
+##MT
 ##Consent box:
 
 #Consent form using the concent form template form Brightspace
@@ -43,7 +44,7 @@ Consent
 By selecting OK, you confirm that you have read and understood this information and consent 
 to participate. You may stop participating at any time without any negative consequences.
 """
-
+##MM
 #Creating a consent dialogue:
 consent = gui.Dlg(
     title='Study Information',
@@ -90,6 +91,7 @@ The host had organized an '80s party, and before the students could leave unnoti
 However, he appeared to be dissatisfied with the CogSci students' outfits and shortly afterward brought out fancy outfits. With the students now dressed to impress, the night could continue.
 By midnight, everyone was dancing, wondering if cognitive science could ever explain what had just happened."""
 
+#VI
 ##Making a control condition of the unaltered story; a list where each item is a word from the story
 control_cond = story.split() 
 
@@ -124,6 +126,7 @@ assigned_cond = "surprise" if last_cond == "control" else "control"
 #Select the correct story/trial
 tokens_to_present = control_cond if assigned_cond == "control" else surprise_cond
 
+#CR
 
 #Window
 win = visual.Window(
@@ -151,6 +154,7 @@ event.waitKeys() #Wait for keypress
 show('+') 
 core.wait(0.8) #Show fixation cross fro only 0.8 seconds
 
+#MT
 #Present each word of the story and record how long the participant takes to press space:
 for word_index in range(len(tokens_to_present)):
     
@@ -177,7 +181,7 @@ for word_index in range(len(tokens_to_present)):
         pd.DataFrame(results).to_csv(logfile_name, index=False)
         win.close()
         core.quit()
-    
+    #MM
     #Save the data from the current trial in the results list:
     results.append({
         'participant': participant_id,
@@ -189,7 +193,7 @@ for word_index in range(len(tokens_to_present)):
         'word': tokens_to_present[word_index],
         'is_surprising': int(assigned_cond == 'experimental'and word_index in target_indices),
         'rt_ms': reaction_time * 1000})
-
+#VI
 #Save the results in the logfiles folder made in the beggining
 #As data is stored locally on computer, it will be transfered to UCloud afterwards
 df = pd.DataFrame(results)
