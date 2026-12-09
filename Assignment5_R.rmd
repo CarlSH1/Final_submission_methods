@@ -1,3 +1,8 @@
+---
+output:
+  html_document: default
+  pdf_document: default
+---
 
 #title: "Portfolio exam - Assignment 5 | Methods 1 F26, CogSci @AU"
 #author: "Carl Dilling Rasmussen, Victoria Ilnitskaya, Maria Muchova"
@@ -66,6 +71,7 @@ reading_plot <- ggplot(
 
 print(reading_plot)
 ```
+
 #CR: It appears, mean reading time was lowest in silence and highest with lyrics. This pattern varied across participants. The plot also shows considerable differences overall in reading time between participants. 
 
 ```{r}
@@ -83,6 +89,7 @@ text_plot <- ggplot(
 
 print(text_plot)
 ```
+
 #CR: Reading time appears shorter for text B than for Text A and C. For all three text, some participants read faster than others. Since the audio conditions differed across the texts, it is hard to tell whether text B was quicker to read because of the text itself, or because of the audio conditions people read under it.
 ```{r}
 # MM: Install and load the packages for the ANOVA and the normality checks.
@@ -191,7 +198,7 @@ data_V <- filter(
 
 ```
 
-#MATCH observations by participant ID
+#VI: MATCH observations by participant ID
 ```{r}
 data_V2<- select(data_V, "participant", "total_reading_time_ms", "condition" )
 data_paired <- tidyr::pivot_wider(
@@ -202,7 +209,7 @@ data_paired <- tidyr::pivot_wider(
 )
 ```
 
-#CALCULATE the mean paired difference between vocal and instrumental music
+#VI: CALCULATE the mean paired difference between vocal and instrumental music
 ```{r}
 data_paired <- mutate(
   data_paired,
@@ -210,7 +217,7 @@ data_paired <- mutate(
 )
 mean(data_paired$difference)
 ```
-
+#VI
 #ASSIGN contrast codes:
 #Vocal music = +0.5
 #Instrumental music = -0.5
@@ -221,7 +228,7 @@ data_V2 <- mutate(
 )
 ```
 
-#PERFORM a paired-samples t-test to compare reading times between the two conditions
+#VI: PERFORM a paired-samples t-test to compare reading times between the two conditions
 ```{r}
 test_result <- t.test(
   data_paired$"lyrics",
@@ -230,35 +237,36 @@ test_result <- t.test(
 )
 ```
 
-#SET significance level at alpha = 0.05
+#VI: SET significance level at alpha = 0.05
 ```{r}
 alpha <- 0.05
 ```
-#CHECK normality of the paired differences (assumption of the paired t-test)
+#VI: CHECK normality of the paired differences (assumption of the paired t-test)
 ```{r}
 shapiro.test(data_paired$difference)
 ```
 
-##INTERPRET findings in relation to the research question and hypotheses
+##VI: INTERPRET findings in relation to the research question and hypotheses
 
 
 The hypotheses concern three conditions (silence, instrumental music, music with lyrics), but this paired t-test compares only lyrics and instrumental music. The paired differences were approximately normal (Shapiro–Wilk W = 0.92, p = .486). Mean reading time was 48,056.90 ms (SD = 18,738.39) with lyrics and 45,933.16 ms (SD = 20,473.05) with instrumental music. The mean paired difference was 2,123.75 ms, 95% CI [−2,948.92, 7,196.41], t(6) = 1.02, p = .345. No significant difference was found between these two conditions, but with N = 7 the test has low power. This comparison alone cannot confirm or
 
-#CALCULATE
+#VI: CALCULATE
 #t-statistics
 ```{r}
 test_result$statistic
 ```
 
-#p-value
+#VI: p-value
 ```{r}
 test_result$p.value
 ```
-
+#VI
 #95% confidence interval
 ```{r}
 test_result$conf.int
 ```
+#VI
 #IF p-value < alpha: REPORT a statistically significant difference between conditions
 #ELSE: REPORT no statistically significant difference between conditions
 ```{r}
@@ -268,7 +276,7 @@ if (test_result$p.value < alpha) {
   print("No statistically significant difference was found between conditions")
 }
 ```
-
+#VI
 #PRESENT condition means, standard deviations and test results
 ```{r}
 mean(data_paired$lyrics)
@@ -277,6 +285,7 @@ mean(data_paired$instrumental)
 sd(data_paired$instrumental)
 test_result
 ```
+#VI
 Mean reading time was 48,056.90 ms (SD = 18,738.39) under vocal music and 45,933.16 ms (SD = 20,473.05) under instrumental music. A paired-samples t-test found no statistically significant difference between the two conditions, t(6) = 1.02, p = .345. The mean paired difference (vocal − instrumental) was 2,123.75 ms, with a 95% confidence interval of [−2,948.92, 7,196.41] ms.
 
 Although participants read more slowly on average under vocal music, the difference was not statistically significant at α = .05. Thus, these results do not provide sufficient evidence that reading times differ between vocal and instrumental music conditions.
