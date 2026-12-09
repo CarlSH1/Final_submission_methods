@@ -22,7 +22,7 @@ data <- read.csv("../assignment5_all_data.csv")
 # CR: Show the 10 first rows.
 head(data, 10)
 ```
-```{r, results='hide'}
+```{r}
 # CR: Select saved text totals and convert milliseconds to seconds.
 reading_totals <- data %>%
   filter(record_type == "text_total") %>%
@@ -32,7 +32,7 @@ reading_totals
 ```
 
 
-```{r, results='hide'}
+```{r}
 # CR: Check the reading times.
 summary(reading_totals$reading_time_s)
 
