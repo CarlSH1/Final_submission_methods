@@ -5,7 +5,7 @@ output:
 ---
 
 #title: "Portfolio exam - Assignment 5 | Methods 1 F26, CogSci @AU"
-#author: "Carl Dilling Rasmussen, Victoria Ilnitskaya, Maria Muchova"
+#author: "Carl Dilling Rasmussen (CR), Victoria Ilnitskaya (VI), Maria Muchova (MM)"
 #date: "23/11/2026"
 #output: html_document
 
