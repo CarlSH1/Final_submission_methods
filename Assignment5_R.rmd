@@ -1,13 +1,11 @@
 ---
+title: "Portfolio exam - Assignment 5 | Methods 1 F26, CogSci @AU"
+author: "Study group 10: Carl Dilling Rasmussen (CR), Victoria Ilnitskaya (VI), Maria Muchova (MM)"
+date: "09/12/2026"
 output:
   html_document: default
   pdf_document: default
 ---
-
-#title: "Portfolio exam - Assignment 5 | Methods 1 F26, CogSci @AU"
-#author: "Carl Dilling Rasmussen (CR), Victoria Ilnitskaya (VI), Maria Muchova (MM)"
-#date: "23/11/2026"
-#output: html_document
 
 ```{r}
 # CR: Install packages.
