@@ -1,13 +1,46 @@
-# Assignment 4+5 reading experiment
-# Remember to keep materials.py and sounds/ beside this file.
-# Music: "Go" by Josh Woodward
+# Assignment 4 and 5 reading experiment
 
 # CR: Imports and settings
 from psychopy import visual, event, core, gui, sound
 import random
 import os
 import pandas as pd
-from materials import PRACTICE_TEXT, TEXTS
+
+# CR: Practice text and Text ABC.
+PRACTICE_TEXT = """
+A student took a blue notebook to the library, sat near the window,
+and began to read.
+"""
+
+TEXTS = {
+    "A": """
+A community garden stood behind the town library. Every Saturday, neighbours
+met to water plants and clear paths. In spring, they planted carrots and beans
+in six wooden boxes. A retired teacher recorded the weather and the group's
+work in a notebook. During a dry month, they watered the plants with rainwater
+collected from the library roof in two barrels. By late summer, the vegetables
+were ready. The neighbours shared the harvest at a meal and agreed to plant
+the same crops again.
+""",
+    "B": """
+An old workshop near the harbour opened to visitors once a month. Volunteers
+repaired wooden furniture donated by residents. One autumn, a restaurant gave
+them twelve chairs. Most needed fresh paint, but four had loose legs. A carpenter
+showed the volunteers how to repair the joints. Each chair received a label
+showing when the work was finished. They painted the chairs dark green and left
+them to dry by the windows. Afterwards, they delivered them to a youth centre
+for drawing and board games.
+""",
+    "C": """
+A walking path followed the river beside the village, but a damaged bridge had
+blocked the full route for years. In early summer, the council hired builders
+to replace it with a wider wooden bridge. They closed the nearby path during
+the work, added railings and fitted strips to improve grip in wet weather.
+Volunteers then placed three benches along the route, including one facing
+a pool where ducks gathered. On opening weekend, residents walked the complete
+path together and ate lunch at the new benches.
+""",
+}
 
 FULL_SCREEN = False
 MUSIC_VOLUME = 0.4
@@ -16,8 +49,8 @@ SCRIPT_FOLDER = os.path.dirname(os.path.abspath(__file__))
 DATA_FOLDER = os.path.join(SCRIPT_FOLDER, 'data')
 SOUND_FOLDER = os.path.join(SCRIPT_FOLDER, 'sounds')
 
-# CR: Each sequence contains (audio condition, text).
-#Across these sequences, every condition pairs with every text once.
+# CR: Each sequence contains (audio condition and text).
+# Each section pairs audio with a text.
 sequences = [
     [('silence', 'A'), ('instrumental', 'B'), ('lyrics', 'C')],
     [('instrumental', 'C'), ('lyrics', 'A'), ('silence', 'B')],
@@ -30,7 +63,7 @@ assigned_sequence = sequences[sequence_number - 1]
 
 #CR: Consent.
 consent = gui.Dlg(title='Reading task', labelButtonOK='I consent',
-                  labelButtonCancel='Decline')
+    labelButtonCancel='Decline')
 consent.addText(
     'Thank you for taking part in this reading experiment.\n\n'
     'You will practise and read three example texts, one word at a time.\n'
