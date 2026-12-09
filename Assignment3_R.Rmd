@@ -1,7 +1,13 @@
 ---
+#title: "Portfolio exam - Part 3 | Methods 1 F26, CogSci @AU"
+#author: "Study Group 10: Mia Tipsmark (MT), Carl Rasmussen (CR), Victoria Ilnitskaya (VI), and Maria Muchova (MM)"
+#date: "2026-09-12"
+
 html_document:
   toc: true
-output: pdf_document
+output:
+  html_document:
+    df_print: paged
 ---
 
 # Introduction
