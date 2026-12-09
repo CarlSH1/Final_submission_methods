@@ -79,6 +79,7 @@ else:
 ##Participant id
 participant_id = f'P{random.randint(10000, 99999)}'
 
+#CR
 #Creating a folder for the results:
 os.makedirs('logfiles self-paced reading', exist_ok=True)
 logfile_name = f'logfiles self-paced reading/{participant_id}_results.csv'
