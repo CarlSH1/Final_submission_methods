@@ -93,9 +93,10 @@ print(text_plot)
 #CR: Reading time appears shorter for text B than for Text A and C. For all three text, some participants read faster than others. Since the audio conditions differed across the texts, it is hard to tell whether text B was quicker to read because of the text itself, or because of the audio conditions people read under it.
 ```{r}
 # MM: Install and load the packages for the ANOVA and the normality checks.
-install.packages(c("afex", "pastecs"))
+install.packages(c("afex", "pastecs", "emmeans"))
 library(afex)
 library(pastecs)
+library(emmeans)
 ```
 
 ```{r}
@@ -124,11 +125,11 @@ qqline(my_residuals)
 round(pastecs::stat.desc(my_residuals, basic = FALSE, norm = TRUE), digits = 3)
 ```
 
-#MM: The residuals were not normally distributed. The histogram was positively skewed, with three large residuals far to the right, and in the Q-Q plot these three points deviated clearly from the line. Skewness and the Shapiro-Wilk test were significant  (skew.2SE= 1.03, W= 0.85, p=.005), while kurtosis was not (kurt.2SE= 0.02).
+#MM: The residuals were not normally distributed. The histogram was positively skewed, with three large residuals far to the right, and in the Q-Q plot these three points deviated clearly from the line. Skewness and the Shapiro-Wilk test were significant  (skew.2SE = 1.03, W = .85, p = .005), while kurtosis was not (kurt.2SE = .02).
 
 ```{r}
 # MM: Assumptions 2 and 3 - independence and equal variance of residuals
-# MM: plot residuals against predicted values. There should be no pattern and a similar spread everywhere.
+# MM: Plot residuals against predicted values. There should be no pattern and a similar spread everywhere.
 residual_data <- data.frame(predicted = my_fitted, residuals = my_residuals)
 
 ggplot(residual_data, aes(x = predicted, y = residuals)) +
@@ -143,14 +144,15 @@ ggplot(residual_data, aes(x = predicted, y = residuals)) +
 summary(rm_model)
 ```
 
-#MM: Mauchly's test was not significant (W= 0.67, p=.36), so the assumption of sphericity was met.
+#MM: Mauchly's test was not significant (W = .67, p = .36), so the assumption of sphericity was met.
 
 ```{r}
 # MM: If the residuals are not normal, then we log-transform the reading times and refit the model. 
 reading_totals$log_reading_time_s <- log(reading_totals$reading_time_s)
 
 log_model <- aov_ez(id = "participant", dv = "log_reading_time_s",
-                    data = reading_totals, within = "condition")
+                    data = reading_totals, within = "condition",
+                    anova_table = list(correction = "none" ))
 
 # MM: Repeat the checks on the residuals of the log model.
 log_residuals <- as.vector(log_model$lm$residuals)
@@ -163,14 +165,21 @@ qqline(log_residuals)
 round(pastecs::stat.desc(log_residuals, basic = FALSE, norm = TRUE), digits = 3)
 
 summary(log_model)
+
+# MM: ANOVA table with effect size, no correction, because sphericity was met
+log_model 
 ```
 
-#MM: After the log transformation, the residuals were approximately normally distributed. Most points in the Q-Q plot followed the line closely, with only a slight deviation at the upper end. Skewness and kurtosis were no longer significant (skew.2SE= 0.46, kurt.2SE= -0.35), as well as the Shapiro- Wilk test (W= 0.94, p= .23), so the log-transformed residuals were treated as normally distributed. Sphericity was met (Mauchly's W= 0.57, p=.25).
+#MM: After the log transformation, the residuals were approximately normally distributed. Most points in the Q-Q plot followed the line closely, with only a slight deviation at the upper end. Skewness and kurtosis were no longer significant (skew.2SE = .46, kurt.2SE = -0.35), as well as the Shapiro- Wilk test (W = .94, p = .23), so the log-transformed residuals were treated as normally distributed. Sphericity was met (Mauchly's W = .57, p = .25).
 
 ```{r}
 # MM: Alternative test, only if the residuals are still not normal after the log transformation.
 # MM: Wilcoxon signed-rank tests (paired = TRUE) for each pair of conditions.
 # MM: Bonferroni correction: with three comparisons, a difference is significant only if p < .05 / 3 = .017.
+# MM: Friedman's test, the non-parametric version of the repeated-measures ANOVA.
+friedman.test(reading_time_s ~ condition | participant, data = reading_totals)
+
+# MM: only if Friedman's test is significant : paired Wilcoxon tests with Bonferroni correction.
 # MM: The data are sorted by participant so that each person's conditions are paired correctly.
 reading_totals <- reading_totals %>% arrange(participant)
 
@@ -182,11 +191,20 @@ wilcox.test(lyrics, silence, paired = TRUE)
 wilcox.test(lyrics, instrumental, paired = TRUE)
 wilcox.test(instrumental, silence, paired = TRUE)
 ```
-#MM: None of the Wilcoxon signed-rank tests were significant after Bonferroni correction(p< .017). Reading times did not differ significantly between the conditions.
+#MM: Freiedman's test was not significant, chi-squared(2) = 4.571, p= .102. None of the Wilcoxon signed-rank tests were significant after Bonferroni correction(p < .017). Reading times did not differ significantly between the conditions.
 
 #MM: As the raw residuals were not normally distributed, but the residuals of the log-transformed reading times were, a repeated-measures ANOVA was run on the log-transformed reading times. Therefore, the Wilcoxon tests were not needed for the main analysis.
 
+```{r}
+# MM: Post-hoc comparisons
+# MM: The ANOVA on the log-transformed reading times was significant.
+# MM: Each pair of conditions is compared, with Bonferroni correction for the three comparisons.
+condition_means <- emmeans(log_model, ~ condition)
+condition_means
+pairs(condition_means, adjust = "bonferroni")
 
+```
+# MM: None of the pairwise comparisons were significant after Bonferroni correction. Silence and instrumental music, t(6) = -1.82, p = .356. Silence and music with lyrics, t(6) = -2.63, p= .117. Instrumental music and music with lyrics, t(6) = -1.40, p = .638.  
 
 #VI: SELECT reading times for vocal and instrumental music
 ```{r}
